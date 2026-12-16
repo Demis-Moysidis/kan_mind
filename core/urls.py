@@ -21,6 +21,6 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('api-auth/', include('rest_framework.urls')),
 
-    path('api/', include('task_app.urls'))
+    path('api/', include('kanban_app.urls'))
 
 ]
