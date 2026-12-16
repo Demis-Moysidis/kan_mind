@@ -1,10 +1,8 @@
-from django.shortcuts import render
-from django.http import JsonResponse
-from rest_framework import viewsets
+from rest_framework.generics import ListAPIView
 
 from .models import Task
 from .serializer import TaskSerializer
 
-class TaskViewSet(viewsets.ModelViewSet):
+class TaskListApiView(ListAPIView):
     queryset = Task.objects.all()
     serializer_class = TaskSerializer
