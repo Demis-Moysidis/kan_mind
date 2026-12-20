@@ -1,3 +1,4 @@
+from django.shortcuts import get_object_or_404
 from rest_framework import generics, mixins
 
 from .models import Task, Board, Comment
@@ -33,9 +34,19 @@ class CommentView(generics.ListCreateAPIView):
     serializer_class = CommentSerializer
 
     def perform_create(self, serializer):
-        serializer.save(task_id=self.kwargs['id'])
+        task = get_object_or_404(Task, pk=self.kwargs['id'])
+        serializer.save(task=task)
 
     def get_queryset(self):
         return Comment.objects.filter(task_id=self.kwargs['id']).select_related(
             'author'
+        )
+
+
+class CommentDestroyView(generics.DestroyAPIView):
+    lookup_url_kwarg = 'comment_id'
+
+    def get_queryset(self):
+        return Comment.objects.filter(
+            task_id=self.kwargs['id']
         )
