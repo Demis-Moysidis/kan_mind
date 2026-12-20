@@ -1,7 +1,7 @@
 from rest_framework import serializers
 from django.contrib.auth.models import User
 
-from .models import Task, Board
+from .models import Task, Board, Comment
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -54,6 +54,7 @@ class TaskSerializer(serializers.ModelSerializer):
     def get_comments_count(self, obj):
         return obj.task_comments.count()
 
+
 class TaskDetailSerializer(serializers.ModelSerializer):
     assignee = UserSerializer(read_only=True)
     reviewer = UserSerializer(read_only=True)
@@ -87,7 +88,24 @@ class TaskDetailSerializer(serializers.ModelSerializer):
             "due_date",
         ]
 
+
 class BoardSerializer(serializers.ModelSerializer):
     class Meta:
         model = Board
         fields = '__all__'
+
+
+class CommentSerializer(serializers.ModelSerializer):
+    author = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Comment
+        fields = [
+            'id',
+            'created_at',
+            'author',
+            'content'
+        ]
+    
+    def get_author(self, obj):
+        return f'{obj.author.first_name} {obj.author.last_name}'

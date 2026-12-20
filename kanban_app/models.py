@@ -56,3 +56,4 @@ class Comment(models.Model):
         on_delete=models.CASCADE,
         related_name='author_comments'
     )
+    content = models.CharField(max_length=2000)
