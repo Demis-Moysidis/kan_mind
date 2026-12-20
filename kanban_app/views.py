@@ -2,7 +2,7 @@ from django.shortcuts import get_object_or_404
 from rest_framework import generics, mixins
 
 from .models import Task, Board, Comment
-from .serializer import TaskSerializer, TaskDetailSerializer, BoardSerializer, CommentSerializer
+from .serializers import TaskSerializer, TaskDetailSerializer, BoardSerializer, CommentSerializer
 
 
 class BoardApiView(generics.ListCreateAPIView):
