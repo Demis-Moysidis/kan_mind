@@ -1,16 +1,19 @@
+from django.contrib.auth.models import User
 from rest_framework import serializers
 
-from django.contrib.auth.models import User
+from .models import UserProfile
 
 
 class RegistrationSerializer(serializers.ModelSerializer):
 
     repeated_password = serializers.CharField(write_only=True)
+    fullname = serializers.CharField(max_length=120, source='profile.fullname')
 
     class Meta:
         model = User
         fields = [
-            'username',
+            'id',
+            'fullname',
             'email',
             'password',
             'repeated_password'
@@ -27,9 +30,15 @@ class RegistrationSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({'error': 'password dont match'})
 
         account = User(email=self.validated_data['email'], 
-                       username=self.validated_data['username'])
+                       username=self.validated_data['email'])
         account.set_password(pw)
         account.save()
+
+        UserProfile.objects.create(
+            user=account,
+            fullname=self.validated_data['profile']['fullname']
+        )
+    
         return account
 
     def validate_email(self, value):

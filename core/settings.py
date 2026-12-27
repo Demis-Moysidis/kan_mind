@@ -41,7 +41,8 @@ INSTALLED_APPS = [
     'rest_framework',
     'rest_framework.authtoken',
 
-    'kanban_app'
+    'kanban_app',
+    'auth_app'
 ]
 
 MIDDLEWARE = [
