@@ -1,13 +1,17 @@
 from django.shortcuts import get_object_or_404
-from rest_framework import generics, mixins
+from django.contrib.auth import get_user_model
+from rest_framework import generics, mixins, status
+from rest_framework.views import APIView
+from rest_framework.response import Response
 from rest_framework.permissions import AllowAny, IsAuthenticated
 
 from .models import Task, Board, Comment
-from .serializers import TaskSerializer, TaskDetailSerializer, BoardSerializer, CommentSerializer, BoardDetailSerializer, BoardUpdateSerializer
+from .serializers import TaskSerializer, TaskDetailSerializer, BoardSerializer, CommentSerializer, BoardDetailSerializer, BoardUpdateSerializer, EmailCheckSerializer, UserSerializer
+from .permissions import IsBoardOwnerOrMember
 
+User = get_user_model()
 
 class BoardApiView(generics.ListCreateAPIView):
-    permission_classes = [IsAuthenticated]
     serializer_class = BoardSerializer
 
     def get_queryset(self):
@@ -23,6 +27,7 @@ class BoardApiView(generics.ListCreateAPIView):
 
 
 class BoardDetailView(generics.RetrieveUpdateDestroyAPIView):
+    permission_classes = [IsBoardOwnerOrMember]
     queryset = Board.objects.all()
 
     def get_serializer_class(self):
@@ -31,7 +36,6 @@ class BoardDetailView(generics.RetrieveUpdateDestroyAPIView):
         return BoardDetailSerializer
 
 class TaskApiView(generics.CreateAPIView):
-    # permission_classes = [IsAuthenticated]
     # queryset = Task.objects.all()
     serializer_class = TaskSerializer
 
@@ -70,4 +74,26 @@ class CommentDestroyView(generics.DestroyAPIView):
     def get_queryset(self):
         return Comment.objects.filter(
             task_id=self.kwargs['id']
+        )
+
+
+class EmailCheckView(APIView):
+
+    def get(self, request, *arg, **kwargs):
+
+        serializer = EmailCheckSerializer(data=request.query_params)
+        serializer.is_valid(raise_exception=True)
+
+        email = serializer.validated_data['email']
+
+        user = User.objects.filter(email__iexact=email).first()
+
+        if not user:
+            return Response(
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        return Response(
+            UserSerializer(user).data, 
+            status=status.HTTP_200_OK
         )

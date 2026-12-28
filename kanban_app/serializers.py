@@ -171,3 +171,7 @@ class CommentSerializer(serializers.ModelSerializer):
     
     def get_author(self, obj):
         return f'{obj.author.first_name} {obj.author.last_name}'
+
+
+class EmailCheckSerializer(serializers.Serializer):
+    email = serializers.EmailField(required=True)
