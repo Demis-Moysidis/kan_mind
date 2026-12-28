@@ -124,6 +124,38 @@ class BoardSerializer(serializers.ModelSerializer):
     def get_tasks_high_prio_count(self, obj):
         return obj.tasks.filter(priority='high').count()
 
+class BoardDetailSerializer(serializers.ModelSerializer):
+    tasks = TaskSerializer(many=True, read_only=True)
+    members = UserSerializer(many=True, read_only=True)
+    
+    class Meta:
+        model = Board
+        fields = [
+            'id',
+            'title',
+            'owner_id',
+            'members',
+            'tasks'
+        ]
+
+
+class BoardUpdateSerializer(serializers.ModelSerializer):
+    members_data = UserSerializer(source='members', many=True, read_only=True)
+    owner_data = UserSerializer(source='owner', read_only=True)
+
+    class Meta:
+        model = Board
+        fields = [
+            'id',
+            'title',
+            'members',
+            'members_data',
+            'owner_data'
+        ]
+
+        extra_kwargs = {
+            'members': {'write_only': True}
+        }
 
 class CommentSerializer(serializers.ModelSerializer):
     author = serializers.SerializerMethodField()

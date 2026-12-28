@@ -3,7 +3,7 @@ from rest_framework import generics, mixins
 from rest_framework.permissions import AllowAny, IsAuthenticated
 
 from .models import Task, Board, Comment
-from .serializers import TaskSerializer, TaskDetailSerializer, BoardSerializer, CommentSerializer
+from .serializers import TaskSerializer, TaskDetailSerializer, BoardSerializer, CommentSerializer, BoardDetailSerializer, BoardUpdateSerializer
 
 
 class BoardApiView(generics.ListCreateAPIView):
@@ -21,6 +21,14 @@ class BoardApiView(generics.ListCreateAPIView):
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)
 
+
+class BoardDetailView(generics.RetrieveUpdateDestroyAPIView):
+    queryset = Board.objects.all()
+
+    def get_serializer_class(self):
+        if self.request.method in ['PATCH']:
+            return BoardUpdateSerializer
+        return BoardDetailSerializer
 
 class TaskApiView(generics.CreateAPIView):
     # permission_classes = [IsAuthenticated]
