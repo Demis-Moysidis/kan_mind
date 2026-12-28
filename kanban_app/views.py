@@ -7,7 +7,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 
 from .models import Task, Board, Comment
 from .serializers import TaskSerializer, TaskDetailSerializer, BoardSerializer, CommentSerializer, BoardDetailSerializer, BoardUpdateSerializer, EmailCheckSerializer, UserSerializer
-from .permissions import IsBoardOwnerOrMember
+from .permissions import IsBoardOwnerOrMember, CanCreateTaskInBoard, CanUpdateAndDeleteTaskInBoard, IsBoardMemberForComments, CanDeleteComment
 
 User = get_user_model()
 
@@ -27,7 +27,7 @@ class BoardApiView(generics.ListCreateAPIView):
 
 
 class BoardDetailView(generics.RetrieveUpdateDestroyAPIView):
-    permission_classes = [IsBoardOwnerOrMember]
+    permission_classes = [IsAuthenticated, IsBoardOwnerOrMember]
     queryset = Board.objects.all()
 
     def get_serializer_class(self):
@@ -36,6 +36,7 @@ class BoardDetailView(generics.RetrieveUpdateDestroyAPIView):
         return BoardDetailSerializer
 
 class TaskApiView(generics.CreateAPIView):
+    permission_classes = [IsAuthenticated, CanCreateTaskInBoard]
     # queryset = Task.objects.all()
     serializer_class = TaskSerializer
 
@@ -44,6 +45,7 @@ class TaskDetailView(generics.GenericAPIView,
                      mixins.UpdateModelMixin,
                      mixins.DestroyModelMixin):
     
+    permission_classes = [IsAuthenticated, CanUpdateAndDeleteTaskInBoard]
     queryset = Task.objects.all()
     serializer_class = TaskDetailSerializer
 
@@ -55,12 +57,13 @@ class TaskDetailView(generics.GenericAPIView,
 
 
 class CommentView(generics.ListCreateAPIView):
+    permission_classes = [IsAuthenticated, IsBoardMemberForComments]
     queryset = Comment.objects.all()
     serializer_class = CommentSerializer
 
     def perform_create(self, serializer):
         task = get_object_or_404(Task, pk=self.kwargs['id'])
-        serializer.save(task=task)
+        serializer.save(task=task, author=self.request.user)
 
     def get_queryset(self):
         return Comment.objects.filter(task_id=self.kwargs['id']).select_related(
@@ -69,6 +72,7 @@ class CommentView(generics.ListCreateAPIView):
 
 
 class CommentDestroyView(generics.DestroyAPIView):
+    permission_classes = [IsAuthenticated, CanDeleteComment]
     lookup_url_kwarg = 'comment_id'
 
     def get_queryset(self):
