@@ -1,6 +1,8 @@
+from django.shortcuts import get_object_or_404
 from rest_framework.permissions import BasePermission, SAFE_METHODS
 
 from .models import Board, Task
+
 
 class IsBoardOwnerOrMember(BasePermission):
 
@@ -32,12 +34,14 @@ class CanUpdateAndDeleteTaskInBoard(BasePermission):
 
         return Board.objects.filter(id=board_id, members=request.user).exists()
 
+
 class IsBoardMemberForComments(BasePermission):
 
     def has_permission(self, request, view):
 
         task_id = view.kwargs.get('id')
-        task = Task.objects.filter(id=task_id).first()
+        task = get_object_or_404(Task, id=task_id)
+
         board_id = task.board.id
 
         return Board.objects.filter(id=board_id, members=request.user).exists()

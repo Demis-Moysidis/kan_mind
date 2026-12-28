@@ -101,3 +101,19 @@ class EmailCheckView(APIView):
             UserSerializer(user).data, 
             status=status.HTTP_200_OK
         )
+
+
+class AssignedToMeView(generics.ListAPIView):
+
+    serializer_class = TaskSerializer
+
+    def get_queryset(self):
+        return Task.objects.filter(assignee=self.request.user)
+
+
+class ReviewingView(generics.ListAPIView):
+
+    serializer_class = TaskSerializer
+
+    def get_queryset(self):
+        return Task.objects.filter(reviewer=self.request.user)
