@@ -22,7 +22,7 @@ class Task(models.Model):
     
     class Status(models.TextChoices):
         TO_DO = 'to-do'
-        IN_PROGRESS = 'in_progress'
+        IN_PROGRESS = 'in-progress'
         REVIEW = 'review'
         DONE = 'done'
 
