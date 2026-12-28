@@ -5,14 +5,11 @@ from .models import Task, Board, Comment
 
 
 class UserSerializer(serializers.ModelSerializer):
-    fullname = serializers.SerializerMethodField()
+    fullname = serializers.CharField(max_length=120, source='profile.fullname')
     
     class Meta:
         model = User
         fields = ['id', 'fullname', 'email']
-
-    def get_fullname(self, obj):
-        return f'{obj.first_name} {obj.last_name}'
 
 
 class TaskSerializer(serializers.ModelSerializer):
@@ -159,7 +156,7 @@ class BoardUpdateSerializer(serializers.ModelSerializer):
         }
 
 class CommentSerializer(serializers.ModelSerializer):
-    author = serializers.SerializerMethodField()
+    author = serializers.CharField(max_length=120, source='author.profile.fullname', read_only=True)
 
     class Meta:
         model = Comment
@@ -169,9 +166,6 @@ class CommentSerializer(serializers.ModelSerializer):
             'author',
             'content'
         ]
-    
-    def get_author(self, obj):
-        return f'{obj.author.first_name} {obj.author.last_name}'
 
 
 class EmailCheckSerializer(serializers.Serializer):
