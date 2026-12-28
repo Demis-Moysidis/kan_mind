@@ -1,16 +1,29 @@
 from django.shortcuts import get_object_or_404
 from rest_framework import generics, mixins
+from rest_framework.permissions import AllowAny, IsAuthenticated
 
 from .models import Task, Board, Comment
 from .serializers import TaskSerializer, TaskDetailSerializer, BoardSerializer, CommentSerializer
 
 
 class BoardApiView(generics.ListCreateAPIView):
-    queryset = Board.objects.all()
+    permission_classes = [IsAuthenticated]
     serializer_class = BoardSerializer
+
+    def get_queryset(self):
+        user = self.request.user
+
+        owned_boards = Board.objects.filter(owner=user)
+        members_boards = Board.objects.filter(members=user)
+        
+        return (owned_boards | members_boards).distinct()
+
+    def perform_create(self, serializer):
+        serializer.save(owner=self.request.user)
 
 
 class TaskApiView(generics.CreateAPIView):
+    # permission_classes = [IsAuthenticated]
     # queryset = Task.objects.all()
     serializer_class = TaskSerializer
 
